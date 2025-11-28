@@ -4,12 +4,12 @@ FROM node:24.11.1
 WORKDIR /app
 
 # copy package*.json from <host> to <container>
-COPY package*.json ./
+COPY package*.json ./**
 
 RUN npm install
 
 # copy everything from <host> to <container> except files in .dockerignore
-COPY . /app
+COPY . .
 
 # env's get replaced by docker-compose.yml
 # ENV MESSAGE="Hello from kavi"
