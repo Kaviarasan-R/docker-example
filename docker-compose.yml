@@ -1,0 +1,40 @@
+services:
+  app:
+    build: .
+    container_name: nodeapp
+    ports:
+      - "3000:3000"
+    volumes: # for production set volumes: [], this is for development
+      - .:/app # bind mount (not volume) <host-path>:<container-path> (Real-time sync between host and container) best for development.
+      - /app/node_modules # prevent container node_modules from overwriting when new packages installed need to run 'docker exec -it <container> npm install'
+    networks:
+      - backend
+    environment:
+      MESSAGE: "Hello from kavi"
+      DATABASE_URI: "mongodb://kavi:root@mongo:27017/?authSource=admin"
+    command: npm run dev
+    develop:
+      watch:
+        - action: sync
+          path: . # host machine source code location
+          target: /app # docker source code location
+
+  mongo:
+    image: mongo:latest
+    container_name: nodemongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: kavi
+      MONGO_INITDB_ROOT_PASSWORD: root
+    # removed ports for docker network
+    # ports:
+    # - "27017:27017"
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - backend
+
+volumes:
+  mongodata:
+
+networks:
+  backend:
